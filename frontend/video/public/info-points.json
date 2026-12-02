@@ -1,17 +1,46 @@
 [
   {
-    "time": 30,
+    "time": 10,
     "label": "Info point 1",
     "text": "Add the information for this moment in the video here."
   },
   {
-    "time": 90,
+    "time": 30,
     "label": "Info point 2",
-    "text": "This card can also include an image or an audio file."
+    "text": "Add the information for this moment in the video here.",
+    "coordinates": [5.1212, 52.0903]
+  },
+  {
+    "time": 50,
+    "label": "Info point 3",
+    "text": "Use the image and audio fields in info-points.json to add media.",
+    "coordinates": [5.1191, 52.0936]
+  },
+  {
+    "time": 70,
+    "label": "Info point 4",
+    "text": "Add the information for this moment in the video here."
+  },
+  {
+    "time": 90,
+    "label": "Info point 5",
+    "text": "This card can also include an image or an audio file.",
+    "coordinates": [5.1204, 52.092]
+  },
+  {
+    "time": 120,
+    "label": "Info point 6",
+    "text": "Add the information for this moment in the video here."
   },
   {
     "time": 150,
-    "label": "Info point 3",
-    "text": "Use the image and audio fields in info-points.json to add media."
+    "label": "Info point 7",
+    "text": "Use the image and audio fields in info-points.json to add media.",
+    "coordinates": [5.1191, 52.0936]
+  },
+  {
+    "time": 175,
+    "label": "Info point 8",
+    "text": "Add the information for this moment in the video here."
   }
 ]

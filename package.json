@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "amqplib": "^2.4.3",
     "tailwind": "^4.0.0"
   }
 }

@@ -2,6 +2,15 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Video map route
+
+Edit `public/info-points.json` to configure the timed route. Add a `coordinates` pair
+to any info point that should appear on the map, using `[longitude, latitude]` in
+decimal degrees. The map draws a route through those points in timestamp order and
+interpolates the position between them as the video plays or seeks.
+
+Map tiles are provided by OpenFreeMap and require an internet connection.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
