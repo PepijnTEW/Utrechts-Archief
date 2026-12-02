@@ -7,7 +7,7 @@ use RuntimeException;
 final class MediaStorage
 {
     private const UPLOAD_ROOT = __DIR__ . '/../../public/uploads';
-    private const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+    private const MAX_IMAGE_SIZE = 16 * 1024 * 1024;
     private const MAX_AUDIO_SIZE = 20 * 1024 * 1024;
 
     private const MIME_EXTENSIONS = [
@@ -136,7 +136,7 @@ final class MediaStorage
         $size = filesize($temporaryPath);
         $maxSize = $kind === 'images' ? self::MAX_IMAGE_SIZE : self::MAX_AUDIO_SIZE;
         if ($size === false || $size === 0 || $size > $maxSize) {
-            $limit = $kind === 'images' ? '5 MB' : '20 MB';
+            $limit = $kind === 'images' ? '16 MB' : '20 MB';
             throw new InvalidArgumentException('Files of this type must be no larger than ' . $limit . '.');
         }
 

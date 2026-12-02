@@ -225,8 +225,8 @@ class InfoPointController
         }
 
         $descriptionLength = preg_match_all('/./us', $description);
-        if ($descriptionLength === false || $descriptionLength > 255) {
-            return 'Description cannot be longer than 255 characters.';
+        if ($descriptionLength === false || $descriptionLength > 1000) {
+            return 'Description cannot be longer than 1000 characters.';
         }
 
         $data['title'] = $title;

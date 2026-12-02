@@ -17,7 +17,7 @@ class InfoPoint
  
  public function getAll(): array
  {
-    $query = "SELECT * FROM {$this->table} ORDER BY id DESC";
+    $query = "SELECT * FROM {$this->table} ORDER BY time ASC, id ASC";
     $stmt = $this->conn->prepare($query);
      if (!$stmt) {
             return [];
