@@ -21,29 +21,33 @@ export default function ProgressBar({
     onInfoCardClose,
 }: ProgressBarProps) {
     const activePointRef = useRef<HTMLButtonElement>(null);
+    const visibleInfoPoints = Number.isFinite(duration) && duration > 0
+        ? infoPoints
+            .filter(({ time }) => time >= 0 && time <= duration)
+            .toSorted((left, right) => left.time - right.time)
+        : [];
 
     return (
-        <div className="flex justify-center p-16">
-            <div className="relative h-full w-7">
-                <div className="absolute inset-0 overflow-hidden rounded-full bg-white/25">
+        <div className="flex h-full w-full justify-center items-center p-16">
+            <div className="relative h-full w-2.5">
+                <div className="absolute inset-0 overflow-hidden bg-white/55">
                     <div
-                        className="absolute bottom-0 w-full rounded-t-full bg-amber-300 transition-[height] duration-300"
+                        className="absolute bottom-0 w-full bg-[#fcd34d] transition-[height] duration-500 ease-out"
                         style={{ height: `${procentage}%` }}
                     />
                 </div>
-                {Number.isFinite(duration) && duration > 0 &&
-                    infoPoints
-                        .filter(({ time }) => time >= 0 && time <= duration)
-                        .map((point, index) => (
-                            <InfoPoint
-                                key={`${point.time}-${point.label}-${index}`}
-                                point={point}
-                                duration={duration}
-                                isOpen={activeInfoPoint === point}
-                                onSelect={onInfoPointSelect}
-                                buttonRef={activeInfoPoint === point ? activePointRef : undefined}
-                            />
-                        ))}
+                {visibleInfoPoints.map((point, index) => (
+                    <InfoPoint
+                        key={`${point.time}-${point.label}-${index}`}
+                        point={point}
+                        number={index + 1}
+                        duration={duration}
+                        isReached={point.time <= (procentage / 100) * duration}
+                        isOpen={activeInfoPoint === point}
+                        onSelect={onInfoPointSelect}
+                        buttonRef={activeInfoPoint === point ? activePointRef : undefined}
+                    />
+                ))}
                 {activeInfoPoint && duration > 0 && activeInfoPoint.time <= duration && (
                     <InfoCard
                         point={activeInfoPoint}

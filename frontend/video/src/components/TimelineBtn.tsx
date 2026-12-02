@@ -16,12 +16,12 @@ export default function TimelineBtn({direction, onClick}: TimelineBtnProps) {
 
     return (
         <button
-            className="flex h-20 w-20 touch-manipulation items-center justify-center rounded-full bg-white/15 text-white transition duration-200 hover:bg-white/25 active:scale-90 active:bg-amber-300/70 sm:h-24 sm:w-24 motion-reduce:transition-none"
+            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-lg bg-white/10 text-white transition-colors duration-200 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-16 sm:w-16 lg:h-24 lg:w-24 motion-reduce:transition-none"
             type="button"
             onClick={onClick}
             aria-label={isBack ? "Previous info point" : "Next info point"}
         >
-            <Icon className={`h-10 w-10 sm:h-12 sm:w-12 ${iconPosition}`} aria-hidden="true"/>
+            <Icon className={`h-6 w-6 sm:h-8 sm:w-8 lg:h-12 lg:w-12 ${iconPosition}`} aria-hidden="true"/>
         </button>
     );
 }

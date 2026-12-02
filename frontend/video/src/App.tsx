@@ -3,6 +3,7 @@ import PlayPauseBtn, { type PlaybackStatus } from "./components/PlayPauseBtn";
 import TimelineBtn from "./components/TimelineBtn";
 import ProgressBar from "./components/ProgressBar";
 import Logo from "./components/Logo";
+import Map from "./components/Map";
 import GrachtVideo from "./assets/gracht.mp4"
 import PopupSound from "./assets/audio/popup.mp3";
 import type { InfoPointData } from "./components/InfoPoint";
@@ -22,7 +23,19 @@ function isInfoPointData(value: unknown): value is InfoPointData[] {
       typeof point.label === "string" &&
       (!("text" in point) || typeof point.text === "string") &&
       (!("image" in point) || typeof point.image === "string") &&
-      (!("audio" in point) || typeof point.audio === "string"),
+      (!("audio" in point) || typeof point.audio === "string") &&
+      (!("coordinates" in point) || (
+        Array.isArray(point.coordinates) &&
+        point.coordinates.length === 2 &&
+        typeof point.coordinates[0] === "number" &&
+        Number.isFinite(point.coordinates[0]) &&
+        point.coordinates[0] >= -180 &&
+        point.coordinates[0] <= 180 &&
+        typeof point.coordinates[1] === "number" &&
+        Number.isFinite(point.coordinates[1]) &&
+        point.coordinates[1] >= -90 &&
+        point.coordinates[1] <= 90
+      )),
   );
 }
 
@@ -33,6 +46,7 @@ export default function App() {
   const [status, setStatus] = useState<PlaybackStatus>("play");
   const [percentage, setPercentage] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
+  const [currentTime, setCurrentTime] = useState<number>(0);
   const [infoPoints, setInfoPoints] = useState<InfoPointData[]>([]);
   const [activeInfoPoint, setActiveInfoPoint] = useState<InfoPointData | null>(null);
   const [infoPointsError, setInfoPointsError] = useState<string | null>(null);
@@ -91,6 +105,7 @@ export default function App() {
   }
 
   const getPercentage = (currentVideo: HTMLVideoElement) => {
+    setCurrentTime(currentVideo.currentTime);
     if (!Number.isFinite(currentVideo.duration) || currentVideo.duration <= 0) {
       setPercentage(0);
       return;
@@ -137,21 +152,19 @@ export default function App() {
   };
 
   return (
-    <div className="grid h-svh w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] overflow-hidden bg-[#020501]">
-      <div className="flex items-start justify-start p-4 sm:p-8">
-        <Logo/>
-      </div>
-      <div className="relative h-full inline-block overflow-hidden">
+    <div className="relative h-svh w-full overflow-hidden bg-[#020501]">
+      <div className="absolute inset-0">
         <audio ref={popupSoundRef} src={PopupSound} preload="auto" />
         <video
           ref={videoRef}
-          className="block h-full"
+          className="h-full w-full object-contain"
           loop
           autoPlay
           muted
           playsInline
           onLoadedMetadata={(event) => {
             setDuration(event.currentTarget.duration);
+            setCurrentTime(event.currentTarget.currentTime);
             previousTimeRef.current = event.currentTarget.currentTime;
           }}
           onTimeUpdate={(event) => handleTimeUpdate(event.currentTarget)}
@@ -164,22 +177,32 @@ export default function App() {
         >
           <source src={GrachtVideo} type="video/mp4"/>
         </video>
-        <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-center p-6">
-          <div className="flex items-center gap-3 rounded-full bg-black/55 p-3 shadow-2xl backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-4 left-28 right-10 z-[60] flex items-end justify-center p-2 sm:inset-x-0 sm:bottom-4 sm:p-4">
+          <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/20 bg-black/65 p-2 shadow-[4px_4px_0_rgba(0,0,0,0.45)] backdrop-blur-md sm:gap-2 sm:p-3">
             <TimelineBtn direction="back" onClick={() => handleButtonPress("back")}/>
             <PlayPauseBtn status={status} onToggle={() => handleButtonPress("play")}/>
             <TimelineBtn direction="forward" onClick={() => handleButtonPress("forward")}/>
           </div>
         </div>
       </div>
-      <ProgressBar
-        procentage={percentage}
-        duration={duration}
-        infoPoints={infoPoints}
-        activeInfoPoint={activeInfoPoint}
-        onInfoPointSelect={selectInfoPoint}
-        onInfoCardClose={() => setActiveInfoPoint(null)}
-      />
+      <div className="absolute inset-y-0 left-0 z-20 flex w-28 flex-col items-center justify-between p-2 sm:w-52 sm:p-4 lg:w-60 lg:p-8">
+        <Logo />
+        <Map
+          infoPoints={infoPoints}
+          currentTime={currentTime}
+          isInfoCardOpen={activeInfoPoint !== null}
+        />
+      </div>
+      <div className="absolute inset-y-0 right-4 z-20 flex w-10 items-center justify-center sm:right-6 sm:w-16 lg:right-8 lg:w-40">
+        <ProgressBar
+          procentage={percentage}
+          duration={duration}
+          infoPoints={infoPoints}
+          activeInfoPoint={activeInfoPoint}
+          onInfoPointSelect={selectInfoPoint}
+          onInfoCardClose={() => setActiveInfoPoint(null)}
+        />
+      </div>
       {infoPointsError && (
         <p className="absolute bottom-4 right-4 text-lg font-semibold text-red-800" role="alert">
           {infoPointsError}

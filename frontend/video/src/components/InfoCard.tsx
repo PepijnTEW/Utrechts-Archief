@@ -55,16 +55,16 @@ export default function InfoCard({ point, onClose, anchorRef }: InfoCardProps) {
     return (
         <section
             ref={cardRef}
-            className="info-card-enter fixed left-0 top-0 z-20 max-h-[calc(100dvh_-_2rem)] w-[min(34rem,calc(100vw_-_2rem))] overflow-y-auto rounded-3xl bg-white p-8 text-slate-950 shadow-[0_24px_64px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/10 sm:p-10"
+            className="info-card-enter fixed left-0 top-0 z-20 max-h-[calc(100dvh_-_2rem)] w-[min(34rem,calc(100vw_-_2rem))] overflow-y-auto border border-[#171714] bg-[#f4f1e8] p-8 font-arial text-[#171714] shadow-[8px_8px_0_rgba(0,0,0,0.28)] sm:p-10"
             style={position}
             role="dialog"
             aria-label={`${point.label} information`}
         >
-            <div className="mb-6 flex items-start justify-between gap-4">
+            <div className="mb-6 flex items-start justify-between gap-4 border-b border-[#171714]/25 pb-5">
                 <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">{point.label}</h2>
                 <button
                     type="button"
-                    className="flex size-14 flex-none items-center justify-center rounded-full bg-slate-100 text-3xl leading-none text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    className="flex size-10 flex-none items-center justify-center rounded-full border border-[#171714] bg-transparent text-3xl leading-none text-[#171714] transition-colors hover:bg-[#e4dfd2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                     aria-label="Close info card"
                     onClick={onClose}
                 >
@@ -73,7 +73,7 @@ export default function InfoCard({ point, onClose, anchorRef }: InfoCardProps) {
             </div>
             {point.image && (
                 <img
-                    className="mb-6 max-h-[45vh] w-full rounded-2xl object-cover"
+                    className="mb-6 max-h-[45vh] w-full border border-[#171714]/20 object-cover"
                     src={point.image}
                     alt={point.label}
                 />

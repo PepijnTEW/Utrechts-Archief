@@ -15,13 +15,13 @@ export default function PlayPauseBtn({status, onToggle}: PlayPauseBtnProps) {
 
     return (
         <button
-            className="flex h-20 w-20 touch-manipulation items-center justify-center rounded-full bg-white text-slate-950 shadow-[0_8px_24px_rgba(0,0,0,0.24)] ring-1 ring-black/10 backdrop-blur-sm transition duration-200 hover:bg-amber-100 active:bg-amber-300 active:scale-90 sm:h-24 sm:w-24 motion-reduce:transition-none"
+            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full bg-[#f4f1e8] text-slate-950 transition-colors duration-200 hover:bg-[#e4dfd2] active:bg-[#d5c89e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-16 sm:w-16 lg:h-24 lg:w-24 motion-reduce:transition-none"
             onClick={onToggle}
             type="button"
             aria-label={isPlaying ? "Pause video" : "Play video"}
             aria-pressed={isPlaying}
         >
-        <Icon className={`h-10 w-10 sm:h-12 sm:w-12 ${iconPosition}`} aria-hidden="true" />
+        <Icon className={`h-6 w-6 sm:h-8 sm:w-8 lg:h-12 lg:w-12 ${iconPosition}`} aria-hidden="true" />
         </button>
     );
 }
