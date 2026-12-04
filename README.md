@@ -10,3 +10,6 @@ Voor beheerders van Het Utrechts Archief is er een beveiligd CMS-systeem gemaakt
 De styling is gebaseerd op de huisstijl van Het Utrechts Archief.
 
 De aplicatie staat nog niet online, maar binnenkort komt die online te staan.
+
+Video links
+- Frontend: `https://youtu.be/4r9VK69YQtc`
