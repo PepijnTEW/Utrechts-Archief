@@ -4,39 +4,115 @@ import TimelineBtn from "./components/TimelineBtn";
 import ProgressBar from "./components/ProgressBar";
 import Logo from "./components/Logo";
 import Map from "./components/Map";
+import type { MapRoutePoint } from "./components/Map";
 import GrachtVideo from "./assets/gracht.mp4"
 import PopupSound from "./assets/audio/popup.mp3";
 import type { InfoPointData } from "./components/InfoPoint";
 
 type BtnType = "back" | "play" | "forward";
 
-function isInfoPointData(value: unknown): value is InfoPointData[] {
-  return Array.isArray(value) && value.every(
-    (point): point is InfoPointData =>
-      typeof point === "object" &&
-      point !== null &&
-      "time" in point &&
-      typeof point.time === "number" &&
-      Number.isFinite(point.time) &&
-      point.time >= 0 &&
-      "label" in point &&
-      typeof point.label === "string" &&
-      (!("text" in point) || typeof point.text === "string") &&
-      (!("image" in point) || typeof point.image === "string") &&
-      (!("audio" in point) || typeof point.audio === "string") &&
-      (!("coordinates" in point) || (
-        Array.isArray(point.coordinates) &&
-        point.coordinates.length === 2 &&
-        typeof point.coordinates[0] === "number" &&
-        Number.isFinite(point.coordinates[0]) &&
-        point.coordinates[0] >= -180 &&
-        point.coordinates[0] <= 180 &&
-        typeof point.coordinates[1] === "number" &&
-        Number.isFinite(point.coordinates[1]) &&
-        point.coordinates[1] >= -90 &&
-        point.coordinates[1] <= 90
-      )),
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function secondsFromApiTime(value: unknown): number {
+  if (typeof value !== "string") {
+    throw new Error("The API returned an info point without a valid time.");
+  }
+
+  const match = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(value);
+  if (!match) {
+    throw new Error("The API returned an info point with an invalid time.");
+  }
+
+  return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+}
+
+function infoPointFromApi(value: unknown): InfoPointData {
+  if (
+    !isRecord(value) ||
+    typeof value.title !== "string" ||
+    typeof value.description !== "string"
+  ) {
+    throw new Error("The API returned invalid info point data.");
+  }
+
+  const imagePaths: string[] = [];
+  if (value.images !== undefined) {
+    if (!Array.isArray(value.images)) {
+      throw new Error("The API returned invalid info point images.");
+    }
+
+    for (const image of value.images) {
+      if (!isRecord(image) || typeof image.image_path !== "string") {
+        throw new Error("The API returned invalid info point images.");
+      }
+      imagePaths.push(image.image_path);
+    }
+  }
+
+  for (const field of ["voice_path", "ambient_path"] as const) {
+    if (value[field] !== undefined && value[field] !== null && typeof value[field] !== "string") {
+      throw new Error("The API returned invalid info point media.");
+    }
+  }
+
+  let coordinates: [number, number] | undefined;
+  if (value.coordinates !== undefined) {
+    const candidate = value.coordinates;
+    if (
+      !Array.isArray(candidate) ||
+      candidate.length !== 2 ||
+      typeof candidate[0] !== "number" ||
+      !Number.isFinite(candidate[0]) ||
+      candidate[0] < -180 ||
+      candidate[0] > 180 ||
+      typeof candidate[1] !== "number" ||
+      !Number.isFinite(candidate[1]) ||
+      candidate[1] < -90 ||
+      candidate[1] > 90
+    ) {
+      throw new Error("The API returned invalid info point coordinates.");
+    }
+    coordinates = [candidate[0], candidate[1]];
+  }
+
+  return {
+    time: secondsFromApiTime(value.time),
+    label: value.title,
+    text: value.description,
+    images: imagePaths,
+    audio: typeof value.voice_path === "string" ? value.voice_path : undefined,
+    ambientAudio: typeof value.ambient_path === "string" ? value.ambient_path : undefined,
+    coordinates,
+  };
+}
+
+function mapRoutePointFromJson(value: unknown): MapRoutePoint {
+  if (!isRecord(value) || typeof value.time !== "number" || !Number.isFinite(value.time) || value.time < 0) {
+    throw new Error("The map coordinates contain an invalid time.");
+  }
+
+  const coordinates = value.coordinates;
+  if (
+    !Array.isArray(coordinates) ||
+    coordinates.length !== 2 ||
+    typeof coordinates[0] !== "number" ||
+    !Number.isFinite(coordinates[0]) ||
+    coordinates[0] < -180 ||
+    coordinates[0] > 180 ||
+    typeof coordinates[1] !== "number" ||
+    !Number.isFinite(coordinates[1]) ||
+    coordinates[1] < -90 ||
+    coordinates[1] > 90
+  ) {
+    throw new Error("The map coordinates contain an invalid longitude or latitude.");
+  }
+
+  return {
+    time: value.time,
+    coordinates: [coordinates[0], coordinates[1]],
+  };
 }
 
 export default function App() {
@@ -48,13 +124,15 @@ export default function App() {
   const [duration, setDuration] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [infoPoints, setInfoPoints] = useState<InfoPointData[]>([]);
+  const [routePoints, setRoutePoints] = useState<MapRoutePoint[]>([]);
   const [activeInfoPoint, setActiveInfoPoint] = useState<InfoPointData | null>(null);
   const [infoPointsError, setInfoPointsError] = useState<string | null>(null);
+  const [routePointsError, setRoutePointsError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`${import.meta.env.BASE_URL}info-points.json`, { signal: controller.signal })
+    fetch("/info-points", { signal: controller.signal, cache: "no-store" })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Could not load info points (${response.status}).`);
@@ -62,10 +140,10 @@ export default function App() {
         return response.json() as Promise<unknown>;
       })
       .then((data) => {
-        if (!isInfoPointData(data)) {
-          throw new Error("The info-points.json file has an invalid format.");
+        if (!isRecord(data) || !Array.isArray(data.data)) {
+          throw new Error("The API returned an invalid info points response.");
         }
-        setInfoPoints(data);
+        setInfoPoints(data.data.map(infoPointFromApi));
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -75,22 +153,49 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch("/cordinates.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Could not load map coordinates (${response.status}).`);
+        }
+        return response.json() as Promise<unknown>;
+      })
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error("The map coordinates file must contain an array.");
+        }
+        setRoutePoints(data.map(mapRoutePointFromJson));
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setRoutePointsError(error instanceof Error ? error.message : "Could not load map coordinates.");
+      });
+
+    return () => controller.abort();
+  }, []);
+
   const handleButtonPress = (btnType: BtnType) => {
     const video = videoRef.current;
     if (!video) return;
     if (btnType === "forward" || btnType === "back") {
-      const sortedInfoPoints = infoPoints
-        .filter(({ time }) => time >= 0 && time <= video.duration)
-        .toSorted((left, right) => left.time - right.time);
-      const target = btnType === "forward"
-        ? sortedInfoPoints.find(({ time }) => time > video.currentTime + 0.1)
-        : sortedInfoPoints.toReversed().find(({ time }) => time < video.currentTime - 0.1);
+      if (!Number.isFinite(video.duration)) return;
 
-      if (target) {
-        selectInfoPoint(target);
+      const direction = btnType === "forward" ? 1 : -1;
+      const targetTime = Math.max(0, Math.min(video.duration, video.currentTime + direction * 5));
+      const crossedInfoPoint = infoPoints
+        .filter(({ time }) => direction > 0
+          ? time > video.currentTime + 0.1 && time <= targetTime
+          : time < video.currentTime - 0.1 && time >= targetTime)
+        .toSorted((left, right) => direction * (left.time - right.time))[0];
+
+      if (crossedInfoPoint) {
+        selectInfoPoint(crossedInfoPoint);
       } else {
-        video.currentTime = 0;
-        previousTimeRef.current = 0;
+        video.currentTime = targetTime;
+        previousTimeRef.current = targetTime;
         getPercentage(video);
         setActiveInfoPoint(null);
       }
@@ -178,7 +283,7 @@ export default function App() {
           <source src={GrachtVideo} type="video/mp4"/>
         </video>
         <div className="pointer-events-none absolute bottom-4 left-28 right-10 z-[60] flex items-end justify-center p-2 sm:inset-x-0 sm:bottom-4 sm:p-4">
-          <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/20 bg-black/65 p-2 shadow-[4px_4px_0_rgba(0,0,0,0.45)] backdrop-blur-md sm:gap-2 sm:p-3">
+          <div className="pointer-events-auto flex items-center gap-1 border border-white/25 bg-[#020501]/45 p-2 shadow-[3px_3px_0_rgba(0,0,0,0.2)] backdrop-blur-md sm:gap-2 sm:p-3">
             <TimelineBtn direction="back" onClick={() => handleButtonPress("back")}/>
             <PlayPauseBtn status={status} onToggle={() => handleButtonPress("play")}/>
             <TimelineBtn direction="forward" onClick={() => handleButtonPress("forward")}/>
@@ -188,7 +293,7 @@ export default function App() {
       <div className="absolute inset-y-0 left-0 z-20 flex w-28 flex-col items-center justify-between p-2 sm:w-52 sm:p-4 lg:w-60 lg:p-8">
         <Logo />
         <Map
-          infoPoints={infoPoints}
+          routePoints={routePoints}
           currentTime={currentTime}
           isInfoCardOpen={activeInfoPoint !== null}
         />
@@ -203,10 +308,11 @@ export default function App() {
           onInfoCardClose={() => setActiveInfoPoint(null)}
         />
       </div>
-      {infoPointsError && (
-        <p className="absolute bottom-4 right-4 text-lg font-semibold text-red-800" role="alert">
-          {infoPointsError}
-        </p>
+      {(infoPointsError || routePointsError) && (
+        <div className="absolute bottom-4 right-4 z-[80] max-w-[min(32rem,calc(100vw_-_2rem))] border border-red-800/30 bg-white/95 p-3 text-sm font-semibold text-red-800" role="alert">
+          {infoPointsError && <p>{infoPointsError}</p>}
+          {routePointsError && <p>{routePointsError}</p>}
+        </div>
       )}
     </div>
   );

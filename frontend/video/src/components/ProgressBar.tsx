@@ -30,9 +30,9 @@ export default function ProgressBar({
     return (
         <div className="flex h-full w-full justify-center items-center p-16">
             <div className="relative h-full w-2.5">
-                <div className="absolute inset-0 overflow-hidden bg-white/55">
+                <div className="absolute inset-0 overflow-hidden border border-[#244b45] bg-[#f6f5f0]">
                     <div
-                        className="absolute bottom-0 w-full bg-[#fcd34d] transition-[height] duration-500 ease-out"
+                        className="absolute bottom-0 w-full bg-[#dc4435] transition-[height] duration-500 ease-out"
                         style={{ height: `${procentage}%` }}
                     />
                 </div>
@@ -50,6 +50,7 @@ export default function ProgressBar({
                 ))}
                 {activeInfoPoint && duration > 0 && activeInfoPoint.time <= duration && (
                     <InfoCard
+                        key={`${activeInfoPoint.time}-${activeInfoPoint.label}`}
                         point={activeInfoPoint}
                         onClose={onInfoCardClose}
                         anchorRef={activePointRef}

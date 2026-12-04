@@ -2,12 +2,15 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## Video map route
+## API data
 
-Edit `public/info-points.json` to configure the timed route. Add a `coordinates` pair
-to any info point that should appear on the map, using `[longitude, latitude]` in
-decimal degrees. The map draws a route through those points in timestamp order and
-interpolates the position between them as the video plays or seeks.
+The video frontend loads info points from `GET /info-points`, including all attached
+images and audio paths. During development, Vite proxies `/info-points` and `/uploads`
+to the backend at `http://localhost:8082`; start the backend before running the video
+frontend. The map route is configured separately in `public/cordinates.json`. Each
+entry contains a time in seconds and a `[longitude, latitude]` pair in decimal
+degrees. The map follows and interpolates between these route points as the video
+plays or seeks.
 
 Map tiles are provided by OpenFreeMap and require an internet connection.
 

@@ -7,9 +7,21 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    svgr({ include: "**/*.svg?react" }),
     react(),
     tailwindcss(),
-    svgr(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    proxy: {
+      "/info-points": {
+        target: "http://localhost:8082",
+        changeOrigin: true,
+      },
+      "/uploads": {
+        target: "http://localhost:8082",
+        changeOrigin: true,
+      },
+    },
+  },
 })
