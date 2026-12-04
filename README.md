@@ -13,3 +13,4 @@ De aplicatie staat nog niet online, maar binnenkort komt die online te staan.
 
 Video links
 - Frontend: `https://youtu.be/4r9VK69YQtc`
+- Backend `https://youtu.be/yw5mYeWhw_E`
