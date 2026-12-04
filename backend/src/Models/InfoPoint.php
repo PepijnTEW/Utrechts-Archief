@@ -15,9 +15,10 @@ class InfoPoint
   $this->conn = $conn;
  }
  
- public function getAll(): array
+ public function getAll(bool $includeInactive = false): array
  {
-    $query = "SELECT * FROM {$this->table} ORDER BY time ASC, id ASC";
+    $activeFilter = $includeInactive ? '' : 'WHERE active = 1 ';
+    $query = "SELECT * FROM {$this->table} {$activeFilter}ORDER BY time ASC, id ASC";
     $stmt = $this->conn->prepare($query);
      if (!$stmt) {
             return [];
