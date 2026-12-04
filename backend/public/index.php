@@ -47,9 +47,19 @@ if ($isInfoPointRoute) {
 
 //info-points path
 if ($method === 'GET' && $path === '/info-points') {
-    $infoPointController->index();
+    $includeInactive = ($_GET['include_inactive'] ?? null) === 'true';
+    if ($includeInactive) {
+        AuthMiddleware::check_auth();
+    }
+
+    $infoPointController->index($includeInactive);
 } elseif ($method === 'GET' && preg_match('#^/info-points/([0-9]+)$#', $path, $matches)) {
-    $infoPointController->show((int) $matches[1]);
+    $includeInactive = ($_GET['include_inactive'] ?? null) === 'true';
+    if ($includeInactive) {
+        AuthMiddleware::check_auth();
+    }
+
+    $infoPointController->show((int) $matches[1], $includeInactive);
 } elseif ($method === 'PATCH' && preg_match('#^/info-points/([0-9]+)/active$#', $path, $matches)) {
     $infoPointController->updateActive((int) $matches[1]);
 } elseif ($method === 'POST' && $path === '/info-points') {

@@ -18,16 +18,16 @@ class InfoPointController
         $this->mediaStorage = new MediaStorage();
     }
 
-    public function index(): void
+    public function index(bool $includeInactive = false): void
     {
-        $this->respond(200, ['data' => $this->infoPointModel->getAll()]);
+        $this->respond(200, ['data' => $this->infoPointModel->getAll($includeInactive)]);
     }
 
-    public function show(int $id): void
+    public function show(int $id, bool $includeInactive = false): void
     {
         $infoPoint = $this->infoPointModel->getById($id);
 
-        if ($infoPoint === null) {
+        if ($infoPoint === null || (!$includeInactive && !$infoPoint['active'])) {
             $this->respond(404, ['error' => 'InfoPoint not found']);
             return;
         }
