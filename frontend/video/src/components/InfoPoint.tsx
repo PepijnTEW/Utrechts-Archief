@@ -5,7 +5,9 @@ export interface InfoPointData {
     label: string;
     text?: string;
     image?: string;
+    images?: string[];
     audio?: string;
+    ambientAudio?: string;
     coordinates?: [number, number];
 }
 
@@ -26,7 +28,7 @@ export default function InfoPoint({ point, number, duration, isReached, isOpen, 
         <button
             ref={buttonRef}
             type="button"
-            className={`absolute left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 translate-y-1/2 touch-manipulation items-center justify-center rounded-md border-2 border-[#171714] font-arial text-sm font-bold tabular-nums text-[#171714] transition-colors duration-500 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:h-11 sm:w-11 sm:text-base lg:h-12 lg:w-12 lg:text-lg ${isReached || isOpen ? "bg-[#fcd34d]" : "bg-[#f4f0e5]"}`}
+            className={`absolute left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 translate-y-1/2 touch-manipulation items-center justify-center border-2 border-[#244b45] font-arial text-sm font-bold tabular-nums text-white transition-[background-color,transform] duration-300 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:h-11 sm:w-11 sm:text-base lg:h-12 lg:w-12 lg:text-lg ${isReached || isOpen ? "bg-[#dc4435]" : "bg-[#26736a]"} ${isOpen ? "z-20 scale-110" : ""}`}
             style={{ bottom: `${position}%` }}
             aria-label={`Open point ${number}, ${point.label}, at ${point.time} seconds`}
             aria-expanded={isOpen}
