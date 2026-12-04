@@ -95,10 +95,7 @@ export default function InfoPointTable({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const loadInfoPoints = useCallback(async () => {
-    const response = await fetch("/info-points?include_inactive=true", {
-      cache: "no-store",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await fetch("/info-points", { cache: "no-store" });
     const payload: unknown = await response.json();
 
     if (!response.ok) {
@@ -115,7 +112,7 @@ export default function InfoPointTable({ token }: { token: string }) {
     }
 
     setInfoPoints(loadedInfoPoints.filter((infoPoint): infoPoint is InfoPoint => infoPoint !== null));
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     let active = true;
