@@ -143,7 +143,13 @@ export default function App() {
         if (!isRecord(data) || !Array.isArray(data.data)) {
           throw new Error("The API returned an invalid info points response.");
         }
-        setInfoPoints(data.data.map(infoPointFromApi));
+        const activeInfoPoints = data.data.filter((infoPoint) => {
+          if (!isRecord(infoPoint) || typeof infoPoint.active !== "boolean") {
+            throw new Error("The API returned an info point without a valid active status.");
+          }
+          return infoPoint.active;
+        });
+        setInfoPoints(activeInfoPoints.map(infoPointFromApi));
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
