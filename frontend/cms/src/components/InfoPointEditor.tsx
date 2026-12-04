@@ -130,8 +130,8 @@ function validateInfoPoint(infoPoint: InfoPoint): string | null {
     return "Vul een geldig tijdstip in als mm:ss of uu:mm:ss.";
   }
 
-  if ([...infoPoint.description].length > 255) {
-    return "Informatie mag maximaal 255 tekens bevatten.";
+  if ([...infoPoint.description].length > 1000) {
+    return "Informatie mag maximaal 1000 tekens bevatten.";
   }
 
   const uploadedFiles = [
@@ -277,7 +277,7 @@ export default function InfoPointEditor({
         <span>Informatie:</span>
         <textarea
           rows={4}
-          maxLength={255}
+          maxLength={1000}
           value={infoPoint.description}
           onChange={(event) => update({ ...infoPoint, description: event.target.value })}
           placeholder="Voer hier de informatie in."
